@@ -6,7 +6,8 @@
 -- ============================================
 -- DROP EXISTING TABLES (for clean setup)
 -- ============================================
-
+DROP TABLE IF EXISTS public.comment CASCADE;
+DROP TABLE IF EXISTS public.review CASCADE;
 DROP TABLE IF EXISTS public.sale_order_item CASCADE;
 DROP TABLE IF EXISTS public.sale_order CASCADE;
 DROP TABLE IF EXISTS public.member CASCADE;
@@ -60,4 +61,34 @@ CREATE TABLE public.sale_order_item (
     quantity NUMERIC NOT NULL,
     CONSTRAINT fk_sale_order_item_sale_order FOREIGN KEY (sale_order_id) REFERENCES public.sale_order(id),
     CONSTRAINT fk_sale_order_item_product FOREIGN KEY (product_id) REFERENCES public.product(id)
+);
+
+-- One review per member per product (assumption: repeat purchases don't add more reviews;
+-- the member updates their existing review instead).
+-- Rule 2 (completed order) is enforced in create_review because it needs other tables.
+CREATE TABLE public.review (
+    id           SERIAL PRIMARY KEY,
+    member_id    INT  NOT NULL REFERENCES public.member(id),
+    product_id   INT  NOT NULL REFERENCES public.product(id),
+    rating       INT  NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    review_text  TEXT,
+    created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+    updated_at   TIMESTAMP NOT NULL DEFAULT NOW(),   -- shown as "Last Updated"
+    CONSTRAINT uq_review_member_product UNIQUE (member_id, product_id)
+);
+
+-- parent_comment_id NULL = top-level comment; otherwise a reply (unlimited nesting).
+CREATE TABLE public.comment (
+    id                 SERIAL PRIMARY KEY,
+    review_id          INT  NOT NULL REFERENCES public.review(id) ON DELETE CASCADE,
+    member_id          INT  NOT NULL REFERENCES public.member(id),
+    parent_comment_id  INT,
+    comment_text       TEXT NOT NULL CHECK (LENGTH(TRIM(comment_text)) > 0),
+    is_deleted         BOOLEAN   NOT NULL DEFAULT FALSE,   -- soft delete keeps replies visible
+    created_at         TIMESTAMP NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_comment_id_review UNIQUE (id, review_id),
+    -- a reply must belong to the same review as its parent
+    CONSTRAINT fk_comment_parent_same_review
+        FOREIGN KEY (parent_comment_id, review_id) REFERENCES public.comment(id, review_id),
+    CONSTRAINT chk_comment_not_own_parent CHECK (parent_comment_id <> id)
 );

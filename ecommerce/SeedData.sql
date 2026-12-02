@@ -152,3 +152,51 @@ INSERT INTO public.sale_order_item (id, sale_order_id, product_id, quantity) VAL
 
 SELECT setval('public.sale_order_item_id_seq', 51, true);
 
+-- ============================================
+-- SEED: review
+-- Every review is for a product the member bought in a COMPLETED order.
+-- Products 1, 2 and 5 have several reviews so the product page shows a list.
+-- ============================================
+INSERT INTO public.review (id, member_id, product_id, rating, review_text, created_at, updated_at) VALUES
+(1,  2,  1,  5, 'Awesome',                                                     '2025-01-10 18:20:00', '2025-01-10 18:20:00'),
+(2,  9,  1,  4, 'Good everyday bottle, but the lid is a bit stiff.',            '2025-02-12 09:15:00', '2025-02-12 09:15:00'),
+(3,  12, 1,  3, NULL,                                                          '2025-04-20 20:00:00', '2025-04-20 20:00:00'),
+(4,  2,  5,  4, 'Straw lid is convenient during workouts.',                     '2025-01-12 12:00:00', '2025-03-02 08:45:00'),
+(5,  3,  5,  5, 'Keeps my drinks cold through a full gym session.',             '2025-04-28 19:30:00', '2025-04-28 19:30:00'),
+(6,  11, 5,  2, 'The straw lid cracked after two weeks.',                       '2025-02-20 21:10:00', '2025-02-20 21:10:00'),
+(7,  3,  2,  5, 'Ice still there after a whole day. Love it.',                  '2025-01-14 10:05:00', '2025-01-14 10:05:00'),
+(8,  10, 2,  4, 'Great insulation, slightly heavy when full.',                  '2025-02-16 13:40:00', '2025-02-16 13:40:00'),
+(9,  14, 2,  1, 'poor',                                                        '2025-04-25 17:25:00', '2025-04-25 17:25:00'),
+(10, 4,  11, 4, 'Matte finish looks great and does not show fingerprints.',     '2025-01-18 11:00:00', '2025-01-18 11:00:00'),
+(11, 3,  11, 5, 'Bought a second one for the office.',                          '2025-04-27 15:50:00', '2025-04-27 15:50:00'),
+(12, 8,  16, 5, 'Very light for its size. Worth the price.',                    '2025-03-25 09:00:00', '2025-03-25 09:00:00');
+
+SELECT setval('public.review_id_seq', 12, true);
+
+-- ============================================
+-- SEED: comment
+-- parent_comment_id NULL = top-level comment; otherwise a reply.
+-- Top-level comments are never by the review author.
+-- Review authors only reply to other members' comments.
+-- Comment 9 is soft-deleted but its reply (10) is kept.
+-- ============================================
+INSERT INTO public.comment (id, review_id, member_id, parent_comment_id, comment_text, is_deleted, created_at) VALUES
+-- Review 1 (author: johnsmith, id 2): 4-level thread
+(1,  1,  9,  NULL, 'Agreed, mine has not leaked once.',                FALSE, '2025-02-13 10:00:00'),
+(2,  1,  2,  1,    'Glad to hear that!',                               FALSE, '2025-02-13 12:30:00'),
+(3,  1,  12, 2,    'Does the lid stay tight after washing?',           FALSE, '2025-04-21 09:10:00'),
+(4,  1,  2,  3,    'Yes, no issues so far.',                           FALSE, '2025-04-21 18:45:00'),
+(5,  1,  5,  NULL, 'Is it dishwasher safe?',                           FALSE, '2025-05-01 08:00:00'),
+(6,  1,  9,  5,    'Hand wash is recommended to protect the coating.', FALSE, '2025-05-01 11:20:00'),
+-- Review 6 (author: nancylim, id 11): includes a soft-deleted comment
+(7,  6,  3,  NULL, 'Sorry to hear that. Did you get a replacement?',   FALSE, '2025-02-21 08:30:00'),
+(8,  6,  11, 7,    'Yes, support sent a new lid within a week.',       FALSE, '2025-02-21 20:15:00'),
+(9,  6,  2,  NULL, 'Mine cracked too.',                                TRUE,  '2025-03-03 14:00:00'),
+(10, 6,  3,  9,    'Which colour did you get?',                        FALSE, '2025-03-03 16:40:00'),
+-- Review 9 (author: bennylow, id 14)
+(11, 9,  10, NULL, 'Did you contact customer support?',                FALSE, '2025-04-26 09:00:00'),
+-- Review 12 (author: ryanng, id 8)
+(12, 12, 7,  NULL, 'Is it worth paying more than the insulated one?',  FALSE, '2025-04-02 12:00:00'),
+(13, 12, 8,  12,   'Definitely, it is much lighter to carry.',         FALSE, '2025-04-02 19:30:00');
+
+SELECT setval('public.comment_id_seq', 13, true);
