@@ -1,0 +1,17 @@
+# Dependencies (reinstalled with npm install; brief penalises submitting them)
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# Submission zips (go to BrightSpace, not GitHub)
+*.zip
