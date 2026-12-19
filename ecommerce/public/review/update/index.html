@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Update Review – HydroMax Shop</title>
+    <!-- Reuse the product page styles for the navbar, header, messages and footer -->
+    <link rel="stylesheet" href="/product/retrieve/style.css" />
+    <!-- Styles only for this page -->
+    <link rel="stylesheet" href="/review/create/style.css" />
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">💧</span>
+            <span>HydroMax Shop</span>
+        </div>
+        <div class="nav-links">
+            <span class="nav-welcome">Welcome, <strong id="navUsername">User</strong></span>
+            <a href="/product/retrieve" class="nav-link">Products</a>
+            <a href="/review/retrieve/all" class="nav-link">My Reviews</a>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="page-header-inner">
+            <h1>Update Review</h1>
+            <p>Change the rating or text of your review</p>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div id="message" class="message hidden"></div>
+
+        <form id="reviewForm" class="review-form">
+            <label>Product</label>
+            <div id="productName">No review selected</div>
+
+            <label for="rating">Rating</label>
+            <select id="rating">
+                <option value="">-- Select a rating --</option>
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★ (4)</option>
+                <option value="3">★★★ (3)</option>
+                <option value="2">★★ (2)</option>
+                <option value="1">★ (1)</option>
+            </select>
+
+            <label for="reviewText">Review Text (optional)</label>
+            <textarea id="reviewText" placeholder="What did you think of this product?"></textarea>
+
+            <button type="submit" class="btn-review">Save Changes</button>
+        </form>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 HydroMax Shop · ST0525 Database Systems CA1</p>
+    </footer>
+
+    <script src="/review/update/script.js"></script>
+</body>
+
+</html>
