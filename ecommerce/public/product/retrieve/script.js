@@ -10,28 +10,89 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
   loadProducts();
+
+  // /product/retrieve?id=5 opens that product's reviews and comments directly
+  const productId = new URLSearchParams(window.location.search).get("id");
+  if (productId) {
+    showProductDetail(productId);
+  }
+});
+
+// Back/forward buttons switch between the list and a single product
+window.addEventListener("popstate", () => {
+  const productId = new URLSearchParams(window.location.search).get("id");
+  if (productId) {
+    showProductDetail(productId, false);
+  } else {
+    showProductList(false);
+  }
 });
 
 // =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
-// 2. Send a POST request to /api/comment/create
-// 3. Display a success or error message
+// Create a comment (parentCommentId = null) or a reply (parentCommentId = id).
+// create_comment in the database decides whether this member is allowed;
+// its message is shown under the review.
 // =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
+function createComment(reviewId, parentCommentId, textarea) {
+  const token = localStorage.getItem("token");
+
+  fetch("/api/comment/create", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      reviewId: reviewId,
+      parentCommentId: parentCommentId,
+      commentText: textarea.value,
+    }),
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.success) {
+        loadComments(reviewId, data.message, "success");
+      } else {
+        showReviewMessage(reviewId, data.message, "error");
+      }
+    })
+    .catch(function (error) {
+      console.error(error);
+      showReviewMessage(reviewId, "Could not reach the server. Please try again.", "error");
+    });
 }
 
 // =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
-// 2. Send a DELETE request to /api/comment/delete
-// 3. Display a success or error message
+// Delete one of your own comments (soft delete in the database:
+// replies under it stay and it is shown as "[deleted]").
 // =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
+function deleteComment(reviewId, commentId) {
+  const token = localStorage.getItem("token");
+
+  fetch("/api/comment/delete", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ commentId: commentId }),
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.success) {
+        loadComments(reviewId, data.message, "success");
+      } else {
+        showReviewMessage(reviewId, data.message, "error");
+      }
+    })
+    .catch(function (error) {
+      console.error(error);
+      showReviewMessage(reviewId, "Could not reach the server. Please try again.", "error");
+    });
 }
 
 async function loadProducts() {
@@ -88,6 +149,9 @@ function renderProducts(products) {
           <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
             ✍️ Write a Review
           </button>
+          <button class="btn-review btn-secondary" onclick="showProductDetail(${p.id})">
+            💬 Reviews &amp; Comments
+          </button>
         </div>
       </div>`;
   }).join("");
@@ -111,6 +175,241 @@ function filterProducts() {
   else if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
 
   renderProducts(filtered);
+}
+
+// =============================================================
+// Single product: reviews with their comments
+// =============================================================
+function showProductDetail(productId, addToHistory = true) {
+  const token = localStorage.getItem("token");
+
+  if (addToHistory) {
+    history.pushState(null, "", `/product/retrieve?id=${productId}`);
+  }
+  document.getElementById("productList").classList.add("hidden");
+  document.getElementById("productDetail").classList.remove("hidden");
+  document.getElementById("message").className = "message hidden";
+  document.getElementById("detailReviews").textContent = "Loading reviews...";
+
+  fetch(`/api/product/retrieve/${productId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.success) {
+        renderProductDetail(data.product, data.reviews);
+      } else {
+        showError(data.message);
+        document.getElementById("detailReviews").textContent = "";
+      }
+    })
+    .catch(function (error) {
+      console.error(error);
+      showError("Failed to load the product. Please try again.");
+    });
+}
+
+function showProductList(addToHistory = true) {
+  if (addToHistory) {
+    history.pushState(null, "", "/product/retrieve");
+  }
+  document.getElementById("productDetail").classList.add("hidden");
+  document.getElementById("productList").classList.remove("hidden");
+  document.getElementById("message").className = "message hidden";
+}
+
+function renderProductDetail(product, reviews) {
+  // textContent, not innerHTML, so user text is never run as HTML
+  document.getElementById("detailName").textContent = product.name;
+  document.getElementById("detailDescription").textContent = product.description || "No description available.";
+  document.getElementById("detailPrice").textContent = `S$${parseFloat(product.unitPrice).toFixed(2)}`;
+
+  const list = document.getElementById("detailReviews");
+  list.innerHTML = "";
+
+  if (reviews.length === 0) {
+    list.textContent = "No reviews for this product yet.";
+    return;
+  }
+
+  reviews.forEach(function (review) {
+    const card = document.createElement("div");
+    card.className = "detail-review";
+
+    const author = document.createElement("div");
+    author.className = "detail-review-author";
+    author.textContent = review.memberUsername;
+
+    const rating = document.createElement("div");
+    rating.className = "review-stars";
+    rating.textContent = "★".repeat(review.rating) + "☆".repeat(5 - review.rating) + ` (${review.rating}/5)`;
+
+    const text = document.createElement("p");
+    text.className = "detail-review-text";
+    text.textContent = review.reviewText || "(No review text)";
+
+    // Comments section of this review
+    const commentsBox = document.createElement("div");
+    commentsBox.className = "comments";
+
+    const heading = document.createElement("div");
+    heading.className = "comments-heading";
+    heading.textContent = "Comments";
+
+    const message = document.createElement("div");
+    message.id = `reviewMessage-${review.id}`;
+    message.className = "message hidden";
+
+    const commentList = document.createElement("div");
+    commentList.id = `comments-${review.id}`;
+    commentList.textContent = "Loading comments...";
+
+    // Top-level comment form (create_comment refuses it for the review author)
+    const form = buildCommentForm(review.id, null, "Write a comment...", "Comment");
+
+    commentsBox.append(heading, message, commentList, form);
+    card.append(author, rating, text, commentsBox);
+    list.appendChild(card);
+
+    loadComments(review.id);
+  });
+}
+
+// Gets the comment tree of one review from get_comments and draws it.
+// Optional message is shown after a comment was posted or deleted.
+function loadComments(reviewId, messageText, messageType) {
+  const token = localStorage.getItem("token");
+
+  fetch(`/api/comment/retrieve/${reviewId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.success) {
+        renderComments(reviewId, data.comments);
+        if (messageText) {
+          showReviewMessage(reviewId, messageText, messageType);
+        } else {
+          hideReviewMessage(reviewId);
+        }
+      } else {
+        showReviewMessage(reviewId, data.message, "error");
+      }
+    })
+    .catch(function (error) {
+      console.error(error);
+      showReviewMessage(reviewId, "Could not load comments.", "error");
+    });
+}
+
+// get_comments returns the comments already in tree order with a depth,
+// so each comment is indented by its depth to show the nesting.
+function renderComments(reviewId, comments) {
+  const list = document.getElementById(`comments-${reviewId}`);
+  list.innerHTML = "";
+
+  if (comments.length === 0) {
+    list.className = "comment-empty";
+    list.textContent = "No comments yet.";
+    return;
+  }
+  list.className = "comment-list";
+
+  comments.forEach(function (comment) {
+    const item = document.createElement("div");
+    item.className = "comment" + (comment.isDeleted ? " comment-deleted" : "");
+    item.style.marginLeft = `${Math.min(comment.depth, 6) * 28}px`;
+
+    const header = document.createElement("div");
+    header.className = "comment-header";
+
+    const name = document.createElement("strong");
+    name.textContent = comment.isDeleted ? "[deleted]" : comment.username;
+    header.appendChild(name);
+
+    if (comment.isReviewAuthor && !comment.isDeleted) {
+      const badge = document.createElement("span");
+      badge.className = "author-badge";
+      badge.textContent = "Review author";
+      header.appendChild(badge);
+    }
+
+    const date = document.createElement("span");
+    date.className = "comment-date";
+    date.textContent = comment.createdAt;   // already formatted by get_comments
+    header.appendChild(date);
+
+    const text = document.createElement("p");
+    text.className = "comment-text";
+    text.textContent = comment.isDeleted ? "This comment was deleted." : comment.commentText;
+
+    item.append(header, text);
+
+    if (!comment.isDeleted) {
+      const actions = document.createElement("div");
+      actions.className = "comment-actions";
+
+      const replyForm = buildCommentForm(reviewId, comment.commentId, `Reply to ${comment.username}...`, "Reply");
+      replyForm.classList.add("hidden");
+
+      const replyBtn = document.createElement("button");
+      replyBtn.className = "btn-link";
+      replyBtn.textContent = "Reply";
+      replyBtn.addEventListener("click", function () {
+        replyForm.classList.toggle("hidden");
+      });
+      actions.appendChild(replyBtn);
+
+      // isOwn comes from get_comments; delete_comment still checks ownership
+      if (comment.isOwn) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "btn-link btn-link-danger";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", function () {
+          deleteComment(reviewId, comment.commentId);
+        });
+        actions.appendChild(deleteBtn);
+      }
+
+      item.append(actions, replyForm);
+    }
+
+    list.appendChild(item);
+  });
+}
+
+// A textarea and a button; used for top-level comments and for replies
+function buildCommentForm(reviewId, parentCommentId, placeholder, buttonText) {
+  const form = document.createElement("div");
+  form.className = "comment-form";
+
+  const textarea = document.createElement("textarea");
+  textarea.placeholder = placeholder;
+  textarea.rows = 2;
+
+  const button = document.createElement("button");
+  button.className = "btn-review btn-small";
+  button.textContent = buttonText;
+  button.addEventListener("click", function () {
+    createComment(reviewId, parentCommentId, textarea);
+  });
+
+  form.append(textarea, button);
+  return form;
+}
+
+function showReviewMessage(reviewId, text, type) {
+  const el = document.getElementById(`reviewMessage-${reviewId}`);
+  el.textContent = text;
+  el.className = `message ${type}`;
+}
+
+function hideReviewMessage(reviewId) {
+  document.getElementById(`reviewMessage-${reviewId}`).className = "message hidden";
 }
 
 function goToReview(productId, productName) {

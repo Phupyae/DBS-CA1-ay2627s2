@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All Products – HydroMax Shop</title>
-  <link rel="stylesheet" href="/product/retrieve/style.css"/>
+  <link rel="stylesheet" href="/product/retrieve/style.css" />
 </head>
+
 <body>
 
   <!-- Navbar -->
@@ -33,51 +35,67 @@
   <!-- Main Content -->
   <main class="main-content">
 
-    <!-- Search & Filter Bar -->
-    <div class="filter-bar">
-      <input type="text" id="searchInput" placeholder="🔍  Search products..." class="search-input" oninput="filterProducts()"/>
-      <select id="categoryFilter" class="filter-select" onchange="filterProducts()">
-        <option value="">All Categories</option>
-        <option value="Classic Bottle">Classic Bottle</option>
-        <option value="Insulated Bottle">Insulated Bottle</option>
-        <option value="Sports Bottle">Sports Bottle</option>
-        <option value="Tumbler">Tumbler</option>
-        <option value="Kids Bottle">Kids Bottle</option>
-        <option value="Infuser Bottle">Infuser Bottle</option>
-        <option value="Flask">Flask</option>
-        <option value="Travel Bottle">Travel Bottle</option>
-        <option value="Filtered Bottle">Filtered Bottle</option>
-        <option value="Corporate Gift">Corporate Gift</option>
-        <option value="Premium Bottle">Premium Bottle</option>
-        <option value="Tea Bottle">Tea Bottle</option>
-        <option value="Eco Bottle">Eco Bottle</option>
-      </select>
-      <select id="sortFilter" class="filter-select" onchange="filterProducts()">
-        <option value="default">Sort By: Default</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
-        <option value="name-asc">Name: A–Z</option>
-      </select>
-    </div>
-
-    <!-- Stats Bar -->
-    <div class="stats-bar">
-      <span id="productCount">Loading products...</span>
-    </div>
-
     <!-- Message -->
     <div id="message" class="message hidden"></div>
 
-    <!-- Product Grid -->
-    <div class="product-grid" id="productGrid">
-      <!-- Skeleton loaders -->
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
-      <div class="product-card skeleton"></div>
+    <!-- All products (the original list) -->
+    <div id="productList">
+      <!-- Search & Filter Bar -->
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍  Search products..." class="search-input"
+          oninput="filterProducts()" />
+        <select id="categoryFilter" class="filter-select" onchange="filterProducts()">
+          <option value="">All Categories</option>
+          <option value="Classic Bottle">Classic Bottle</option>
+          <option value="Insulated Bottle">Insulated Bottle</option>
+          <option value="Sports Bottle">Sports Bottle</option>
+          <option value="Tumbler">Tumbler</option>
+          <option value="Kids Bottle">Kids Bottle</option>
+          <option value="Infuser Bottle">Infuser Bottle</option>
+          <option value="Flask">Flask</option>
+          <option value="Travel Bottle">Travel Bottle</option>
+          <option value="Filtered Bottle">Filtered Bottle</option>
+          <option value="Corporate Gift">Corporate Gift</option>
+          <option value="Premium Bottle">Premium Bottle</option>
+          <option value="Tea Bottle">Tea Bottle</option>
+          <option value="Eco Bottle">Eco Bottle</option>
+        </select>
+        <select id="sortFilter" class="filter-select" onchange="filterProducts()">
+          <option value="default">Sort By: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A–Z</option>
+        </select>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="stats-bar">
+        <span id="productCount">Loading products...</span>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid">
+        <!-- Skeleton loaders -->
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+        <div class="product-card skeleton"></div>
+      </div>
     </div>
+
+    <!-- Single product: shown when a product's "Reviews & Comments" button is clicked -->
+    <section id="productDetail" class="product-detail hidden">
+      <button class="btn-back" onclick="showProductList()">&larr; Back to all products</button>
+      <div class="detail-card">
+        <h2 id="detailName"></h2>
+        <p id="detailDescription" class="detail-description"></p>
+        <div id="detailPrice" class="product-price"></div>
+      </div>
+      <h3 class="detail-heading">Reviews</h3>
+      <div id="detailReviews" class="detail-reviews"></div>
+    </section>
 
   </main>
 
@@ -87,4 +105,5 @@
 
   <script src="/product/retrieve/script.js"></script>
 </body>
+
 </html>
