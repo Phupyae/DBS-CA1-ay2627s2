@@ -9,7 +9,7 @@ SELECT setval('public.member_role_id_seq', 2, true);
 
 -- ============================================
 -- SEED: member
--- Passwords are bcrypt hashes of 'Password1!'
+-- Passwords are bcrypt hashes of 'password'
 -- ============================================
 INSERT INTO public.member (id, username, email, dob, password, role, gender) VALUES
 (1,  'admin',        'admin@shop.com',        '1985-03-15', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 'M'),
