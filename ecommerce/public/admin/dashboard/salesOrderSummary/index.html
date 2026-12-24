@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard – HydroMax Shop</title>
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
   <!-- Navbar -->
@@ -109,21 +111,13 @@
           <!-- Start Date -->
           <div class="filter-group">
             <label class="filter-label">Start Date</label>
-            <input
-              type="date"
-              id="startDate"
-              class="filter-input"
-            />
+            <input type="date" id="startDate" class="filter-input" />
           </div>
 
           <!-- End Date -->
           <div class="filter-group">
             <label class="filter-label">End Date</label>
-            <input
-              type="date"
-              id="endDate"
-              class="filter-input"
-            />
+            <input type="date" id="endDate" class="filter-input" />
           </div>
 
           <!-- Product Category -->
@@ -155,6 +149,9 @@
               <option value="total_amount">Total Amount (Highest First)</option>
               <option value="customer_name">Customer Name (A–Z)</option>
               <option value="status">Status</option>
+              <option value="most_orders">Most Orders per Customer</option>
+              <option value="highest_spending">Highest Customer Spending</option>
+              <option value="top_selling">Top-Selling Products</option>
             </select>
           </div>
 
@@ -165,6 +162,18 @@
               <option value="">All Genders</option>
               <option value="M">Male</option>
               <option value="F">Female</option>
+            </select>
+          </div>
+
+          <!-- Age Group (customer's age when the order was placed) -->
+          <div class="filter-group">
+            <label class="filter-label">Age Group</label>
+            <select id="ageGroupFilter" class="filter-input">
+              <option value="">All Ages</option>
+              <option value="UNDER_25">Under 25</option>
+              <option value="25_34">25–34</option>
+              <option value="35_44">35–44</option>
+              <option value="45_PLUS">45 and above</option>
             </select>
           </div>
 
@@ -196,6 +205,7 @@
       <div class="table-panel">
         <div class="table-panel-header">
           <h2 class="table-panel-title">📋 Results</h2>
+          <span class="table-note">Customer and product totals exclude cancelled orders</span>
           <span class="table-count" id="resultCount">No data loaded</span>
         </div>
 
@@ -207,17 +217,21 @@
                 <th>Order Date</th>
                 <th>Customer Name</th>
                 <th>Gender</th>
+                <th>Age Group</th>
                 <th>Product Name</th>
                 <th>Category</th>
                 <th>Qty</th>
                 <th>Unit Price</th>
                 <th>Total Amount</th>
                 <th>Status</th>
+                <th>Customer Orders</th>
+                <th>Customer Spending</th>
+                <th>Product Units Sold</th>
               </tr>
             </thead>
             <tbody id="summaryTableBody">
               <tr>
-                <td colspan="10" class="table-placeholder">
+                <td colspan="14" class="table-placeholder">
                   <div class="placeholder-content">
                     <div class="placeholder-icon">📊</div>
                     <p>Use the filters above and click <strong>Search</strong> to load data.</p>
@@ -238,4 +252,5 @@
 
   <script src="script.js"></script>
 </body>
+
 </html>
