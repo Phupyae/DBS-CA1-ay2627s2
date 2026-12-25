@@ -13,6 +13,8 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     -- 1. Required inputs
+    --    Checked first because NULL NOT BETWEEN 1 AND 5 gives NULL, which IF
+    --    treats as false, so an empty rating would slip past the rating check.
     IF p_member_id IS NULL OR p_product_id IS NULL OR p_rating IS NULL THEN
         RAISE EXCEPTION 'Member, product and rating are required.';
     END IF;
@@ -32,6 +34,8 @@ BEGIN
     END IF;
 
     -- 4. Business rule: member must have this product in a COMPLETED order
+    -- The JOIN links each order to its items. If no row matches the member,
+    -- product and status, they have not received it, so they cannot review it.
     IF NOT EXISTS (
         SELECT 1
         FROM public.sale_order so
@@ -51,7 +55,9 @@ BEGIN
         RAISE EXCEPTION 'You have already reviewed this product. Update your existing review instead.';
     END IF;
 
-    -- 6. Insert (blank text is stored as NULL because review text is optional)
+    -- 6. Insert only after every check has passed
+    -- TRIM removes spaces at both ends, then NULLIF turns an empty result into
+    -- NULL, so "no text" is always stored the same way.
     INSERT INTO public.review (member_id, product_id, rating, review_text)
     VALUES (p_member_id, p_product_id, p_rating, NULLIF(TRIM(p_review_text), ''));
 END;
