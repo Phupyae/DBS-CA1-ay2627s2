@@ -250,6 +250,9 @@ function renderProductDetail(product, reviews) {
     text.className = "detail-review-text";
     text.textContent = review.reviewText || "(No review text)";
 
+    const date = document.createElement("small");
+    date.textContent = "Last Updated: " + review.updatedAt; // already formatted by the database
+
     // Comments section of this review
     const commentsBox = document.createElement("div");
     commentsBox.className = "comments";
@@ -270,7 +273,7 @@ function renderProductDetail(product, reviews) {
     const form = buildCommentForm(review.id, null, "Write a comment...", "Comment");
 
     commentsBox.append(heading, message, commentList, form);
-    card.append(author, rating, text, commentsBox);
+    card.append(author, rating, text, date, commentsBox);
     list.appendChild(card);
 
     loadComments(review.id);
