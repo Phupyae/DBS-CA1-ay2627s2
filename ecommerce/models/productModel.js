@@ -13,7 +13,8 @@ const getProductById = async (id) => {
 const getProductWithReviews = async (id) => {
   const product = await query("SELECT * FROM public.product WHERE id = $1", [id]);
   const reviews = await query(
-    `SELECT r.id, r.rating, r.review_text, r.updated_at,
+    `SELECT r.id, r.rating, r.review_text,
+            TO_CHAR(r.updated_at, 'DD Mon YYYY, HH12:MI AM') AS updated_at,
             m.username AS member_username
      FROM public.review r
      JOIN public.member m ON r.member_id = m.id
