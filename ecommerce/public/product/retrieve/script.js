@@ -251,7 +251,7 @@ function renderProductDetail(product, reviews) {
     text.textContent = review.reviewText || "(No review text)";
 
     const date = document.createElement("small");
-    date.textContent = "Last Updated: " + review.updatedAt; // already formatted by the database
+    date.className = "comment-date"; // reuse the grey date style from comments
 
     // Comments section of this review
     const commentsBox = document.createElement("div");
