@@ -252,6 +252,7 @@ function renderProductDetail(product, reviews) {
 
     const date = document.createElement("small");
     date.className = "comment-date"; // reuse the grey date style from comments
+    date.textContent = "Last Updated: " + review.updatedAt;
 
     // Comments section of this review
     const commentsBox = document.createElement("div");
