@@ -48,8 +48,11 @@ function createReview(productId) {
         })
         .then(function (data) {
             if (data.success) {
-                showMessage(data.message, "success");
-                document.getElementById("reviewForm").reset();
+                // My Reviews reads this message and shows it after the redirect
+                localStorage.setItem("reviewFlashMessage", data.message);
+                localStorage.removeItem("selectedProductId");
+                localStorage.removeItem("selectedProductName");
+                window.location.href = "/review/retrieve/all";
             } else {
                 showMessage(data.message, "error");
             }
