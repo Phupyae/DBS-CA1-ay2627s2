@@ -207,3 +207,34 @@ BEGIN
     ORDER BY r.updated_at DESC, r.id DESC;
 END;
 $$;
+
+-- ============================================
+-- get_product_reviews
+-- Returns all reviews for one product, newest update first.
+-- Usage: SELECT * FROM get_product_reviews(1);
+-- ============================================
+CREATE OR REPLACE FUNCTION public.get_product_reviews(
+    p_product_id INT
+)
+RETURNS TABLE (
+    id               INT,
+    rating           INT,
+    review_text      TEXT,
+    updated_at       TEXT,    -- formatted text, same reason as get_reviews
+    member_username  VARCHAR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT r.id,
+           r.rating,
+           r.review_text,
+           TO_CHAR(r.updated_at, 'DD Mon YYYY, HH12:MI AM'),
+           m.username
+    FROM public.review r
+    JOIN public.member m ON m.id = r.member_id
+    WHERE r.product_id = p_product_id
+    ORDER BY r.updated_at DESC, r.id DESC;
+END;
+$$;
